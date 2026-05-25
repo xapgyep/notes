@@ -1,0 +1,1008 @@
+<!DOCTYPE html>
+<html lang="bg">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="icon" href="data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22g%22%20x1%3D%220%25%22%20y1%3D%220%25%22%20x2%3D%22100%25%22%20y2%3D%22100%25%22%3E%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%2358a6ff%22%2F%3E%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%23bc8cff%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2214%22%20fill%3D%22%230d1117%22%2F%3E%3Ctext%20x%3D%2232%22%20y%3D%2244%22%20text-anchor%3D%22middle%22%20font-family%3D%22sans-serif%22%20font-weight%3D%22900%22%20font-size%3D%2232%22%20fill%3D%22url(%23g)%22%3E%D0%9A%D0%A0%3C%2Ftext%3E%3C%2Fsvg%3E">
+<link rel="alternate icon" href="/static/favicon.svg">
+<title>Notes — OWL</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #0d1117;
+    --bg2: #161b22;
+    --bg3: #21262d;
+    --border: #30363d;
+    --border-light: #8b949e22;
+    --text: #e6edf3;
+    --text-dim: #8b949e;
+    --text-muted: #484f58;
+    --accent: #58a6ff;
+    --accent-hover: #79c0ff;
+    --accent-glow: rgba(88,166,255,.15);
+    --green: #3fb950;
+    --red: #f85149;
+    --yellow: #d29922;
+    --purple: #bc8cff;
+    --orange: #f0883e;
+    --radius: 12px;
+    --radius-sm: 8px;
+    --font: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif;
+    --font-mono: 'SF Mono', 'Fira Code', 'Cascadia Code', Consolas, monospace;
+    --shadow: 0 8px 24px rgba(0,0,0,.4);
+    --shadow-sm: 0 2px 8px rgba(0,0,0,.3);
+    --transition: .2s cubic-bezier(.4,0,.2,1);
+  }
+
+  html { font-size: 15px; }
+  body {
+    font-family: var(--font);
+    background: var(--bg);
+    color: var(--text);
+    height: 100vh;
+    display: flex;
+    overflow: hidden;
+  }
+
+  /* ─── Sidebar ─── */
+  .sidebar {
+    width: 300px;
+    min-width: 240px;
+    background: var(--bg2);
+    border-right: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    z-index: 10;
+  }
+
+  .sidebar-header {
+    padding: 20px 16px 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .sidebar-header h1 {
+    font-size: 1.1rem;
+    font-weight: 700;
+    letter-spacing: -.3px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .sidebar-header h1 .logo {
+    width: 36px;
+    height: 28px;
+    background: linear-gradient(135deg, var(--accent), var(--purple));
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 13px;
+    font-weight: 900;
+    color: #fff;
+    letter-spacing: 1px;
+  }
+
+  .btn-new {
+    background: var(--accent);
+    color: #fff;
+    border: none;
+    border-radius: var(--radius-sm);
+    padding: 7px 14px;
+    font-size: .82rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: var(--transition);
+    font-family: var(--font);
+    white-space: nowrap;
+  }
+  .btn-new:hover { background: var(--accent-hover); box-shadow: 0 0 12px var(--accent-glow); }
+
+  .search-box {
+    padding: 0 12px 8px;
+  }
+  .search-box input {
+    width: 100%;
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 8px 12px;
+    color: var(--text);
+    font-size: .85rem;
+    font-family: var(--font);
+    outline: none;
+    transition: var(--transition);
+  }
+  .search-box input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-glow); }
+  .search-box input::placeholder { color: var(--text-muted); }
+
+  .tags-bar {
+    padding: 4px 12px 8px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    min-height: 0;
+    overflow: hidden;
+  }
+  .tag-chip {
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 3px 10px;
+    font-size: .72rem;
+    color: var(--text-dim);
+    cursor: pointer;
+    transition: var(--transition);
+    font-family: var(--font);
+  }
+  .tag-chip:hover, .tag-chip.active {
+    background: var(--accent-glow);
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+
+  .notes-list {
+    flex: 1;
+    overflow-y: auto;
+    padding: 4px 8px 12px;
+  }
+  .notes-list::-webkit-scrollbar { width: 6px; }
+  .notes-list::-webkit-scrollbar-track { background: transparent; }
+  .notes-list::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+
+  .note-item {
+    padding: 12px 14px;
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    transition: var(--transition);
+    margin-bottom: 2px;
+    border: 1px solid transparent;
+    position: relative;
+  }
+  .note-item:hover { background: var(--bg3); }
+  .note-item.active {
+    background: var(--bg3);
+    border-color: var(--accent);
+    box-shadow: inset 3px 0 0 var(--accent);
+  }
+  .note-item-title {
+    font-weight: 600;
+    font-size: .88rem;
+    margin-bottom: 4px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .note-item-excerpt {
+    font-size: .78rem;
+    color: var(--text-dim);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    line-height: 1.4;
+  }
+  .note-item-meta {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 6px;
+  }
+  .note-item-date { font-size: .7rem; color: var(--text-muted); }
+  .note-item-pin {
+    font-size: .75rem;
+    color: var(--yellow);
+    margin-left: auto;
+  }
+  .note-item-tags { display: flex; gap: 4px; }
+  .note-item-tag {
+    font-size: .65rem;
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 1px 7px;
+    color: var(--text-muted);
+  }
+
+  .empty-state {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    height: 100%;
+    color: var(--text-muted);
+    gap: 12px;
+    padding: 40px;
+    text-align: center;
+  }
+  .empty-state .icon { font-size: 3rem; opacity: .4; }
+  .empty-state p { font-size: .85rem; line-height: 1.5; }
+
+  /* ─── Editor ─── */
+  .editor-area {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    background: var(--bg);
+  }
+
+  .editor-toolbar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 12px 20px;
+    border-bottom: 1px solid var(--border);
+    background: var(--bg2);
+    min-height: 52px;
+  }
+
+  .editor-title-input {
+    flex: 1;
+    background: transparent;
+    border: none;
+    color: var(--text);
+    font-size: 1.15rem;
+    font-weight: 700;
+    font-family: var(--font);
+    outline: none;
+    min-width: 0;
+  }
+  .editor-title-input::placeholder { color: var(--text-muted); }
+
+  .toolbar-btn {
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 6px 12px;
+    color: var(--text-dim);
+    font-size: .78rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: var(--transition);
+    font-family: var(--font);
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    white-space: nowrap;
+  }
+  .toolbar-btn:hover { background: var(--border); color: var(--text); }
+  .toolbar-btn.danger:hover { background: rgba(248,81,73,.15); color: var(--red); border-color: var(--red); }
+  .toolbar-btn.pin-btn.active { background: rgba(210,153,34,.15); color: var(--yellow); border-color: var(--yellow); }
+  .toolbar-btn.active { background: var(--accent-glow); color: var(--accent); border-color: var(--accent); }
+
+  .editor-tags-input {
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 6px 10px;
+    color: var(--text);
+    font-size: .78rem;
+    font-family: var(--font);
+    outline: none;
+    width: 180px;
+    transition: var(--transition);
+  }
+  .editor-tags-input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-glow); }
+  .editor-tags-input::placeholder { color: var(--text-muted); }
+
+  .editor-body {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+  }
+
+  .editor-textarea {
+    flex: 1;
+    width: 100%;
+    background: var(--bg);
+    border: none;
+    color: var(--text);
+    font-family: var(--font-mono);
+    font-size: .88rem;
+    line-height: 1.7;
+    padding: 24px 28px;
+    resize: none;
+    outline: none;
+    tab-size: 2;
+  }
+  .editor-textarea::placeholder { color: var(--text-muted); }
+  .editor-textarea::-webkit-scrollbar { width: 8px; }
+  .editor-textarea::-webkit-scrollbar-track { background: transparent; }
+  .editor-textarea::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
+
+  /* ─── Preview ─── */
+  .editor-preview {
+    flex: 1;
+    overflow-y: auto;
+    padding: 24px 28px;
+    font-size: .9rem;
+    line-height: 1.7;
+    color: var(--text);
+    display: none;
+  }
+  .editor-preview::-webkit-scrollbar { width: 8px; }
+  .editor-preview::-webkit-scrollbar-track { background: transparent; }
+  .editor-preview::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
+  .editor-preview.visible { display: block; }
+  .editor-preview h1, .editor-preview h2, .editor-preview h3 {
+    margin: 1em 0 .5em;
+    font-weight: 700;
+  }
+  .editor-preview h1 { font-size: 1.4rem; border-bottom: 1px solid var(--border); padding-bottom: 8px; }
+  .editor-preview h2 { font-size: 1.2rem; }
+  .editor-preview h3 { font-size: 1.05rem; }
+  .editor-preview p { margin: .5em 0; }
+  .editor-preview a { color: var(--accent); text-decoration: none; }
+  .editor-preview a:hover { text-decoration: underline; }
+  .editor-preview ul, .editor-preview ol { padding-left: 24px; margin: .5em 0; }
+  .editor-preview li { margin: .2em 0; }
+  .editor-preview blockquote {
+    border-left: 3px solid var(--accent);
+    margin: 12px 0;
+    padding: 8px 16px;
+    color: var(--text-dim);
+    background: var(--bg2);
+    border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+  }
+
+  .editor-statusbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 6px 20px;
+    border-top: 1px solid var(--border);
+    background: var(--bg2);
+    font-size: .72rem;
+    color: var(--text-muted);
+    font-family: var(--font-mono);
+  }
+
+  .editor-empty {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    color: var(--text-muted);
+    gap: 16px;
+  }
+  .editor-empty .icon { font-size: 4rem; opacity: .3; }
+  .editor-empty h2 { font-size: 1.2rem; font-weight: 600; color: var(--text-dim); }
+  .editor-empty p { font-size: .85rem; }
+  .editor-empty kbd {
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 2px 8px;
+    font-family: var(--font-mono);
+    font-size: .8rem;
+  }
+
+  /* ─── Code blocks inside content preview ─── */
+  .code-block {
+    position: relative;
+    background: #161b22;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    margin: 12px 0;
+    overflow: hidden;
+  }
+  .code-block-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 6px 12px;
+    background: var(--bg3);
+    border-bottom: 1px solid var(--border);
+    font-size: .72rem;
+    color: var(--text-muted);
+    font-family: var(--font-mono);
+  }
+  .code-block-lang { color: var(--accent); font-weight: 600; }
+  .code-block-copy {
+    background: transparent;
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 2px 8px;
+    color: var(--text-dim);
+    cursor: pointer;
+    font-size: .7rem;
+    font-family: var(--font);
+    transition: var(--transition);
+  }
+  .code-block-copy:hover { background: var(--border); color: var(--text); }
+  .code-block-copy.copied { background: rgba(63,185,80,.15); color: var(--green); border-color: var(--green); }
+  .code-block pre {
+    padding: 14px 16px;
+    overflow-x: auto;
+    font-family: var(--font-mono);
+    font-size: .82rem;
+    line-height: 1.6;
+    color: var(--text);
+  }
+  .code-block pre::-webkit-scrollbar { height: 4px; }
+  .code-block pre::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+
+  /* ─── Toast ─── */
+  .toast {
+    position: fixed;
+    bottom: 24px;
+    right: 24px;
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 10px 18px;
+    font-size: .82rem;
+    color: var(--text);
+    box-shadow: var(--shadow);
+    z-index: 1000;
+    animation: slideUp .3s ease, fadeOut .3s ease 2.2s forwards;
+    pointer-events: none;
+  }
+  @keyframes slideUp { from { transform: translateY(20px); opacity:0; } to { transform: translateY(0); opacity:1; } }
+  @keyframes fadeOut { to { opacity:0; transform: translateY(10px); } }
+
+  /* ─── Confirm dialog ─── */
+  .modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,.6);
+    backdrop-filter: blur(4px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 200;
+  }
+  .modal {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 28px;
+    max-width: 380px;
+    width: 90%;
+    box-shadow: var(--shadow);
+  }
+  .modal h3 { font-size: 1rem; margin-bottom: 8px; }
+  .modal p { font-size: .85rem; color: var(--text-dim); margin-bottom: 20px; line-height: 1.5; }
+  .modal-actions { display: flex; gap: 8px; justify-content: flex-end; }
+  .modal-btn {
+    padding: 8px 18px;
+    border-radius: var(--radius-sm);
+    font-size: .82rem;
+    font-weight: 600;
+    cursor: pointer;
+    font-family: var(--font);
+    transition: var(--transition);
+    border: 1px solid var(--border);
+    background: var(--bg3);
+    color: var(--text);
+  }
+  .modal-btn:hover { background: var(--border); }
+  .modal-btn.danger { background: rgba(248,81,73,.15); color: var(--red); border-color: var(--red); }
+  .modal-btn.danger:hover { background: rgba(248,81,73,.25); }
+
+  .hidden { display: none !important; }
+
+  /* ─── Responsive ─── */
+  @media (max-width: 700px) {
+    .sidebar { width: 260px; }
+    .editor-tags-input { width: 120px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- Sidebar -->
+<aside class="sidebar" id="sidebar">
+  <div class="sidebar-header">
+    <h1><span class="logo">КР</span> Notes</h1>
+    <button class="btn-new" id="btnNew">+ Нова</button>
+  </div>
+  <div class="search-box">
+    <input type="text" id="searchInput" placeholder="Търси бележки...">
+  </div>
+  <div class="tags-bar" id="tagsBar"></div>
+  <div class="notes-list" id="notesList"></div>
+</aside>
+
+<!-- Editor -->
+<main class="editor-area" id="editorArea">
+  <div class="editor-empty" id="editorEmpty">
+    <div class="icon">📝</div>
+    <h2>Избери бележка или създай нова</h2>
+    <p>Натисни <kbd>+ Нова</kbd> за да започнеш</p>
+  </div>
+
+  <div class="editor-toolbar hidden" id="editorToolbar">
+    <input class="editor-title-input" id="titleInput" placeholder="Заглавие...">
+    <input class="editor-tags-input" id="tagsInput" placeholder="етикети, разделени със запетая">
+    <button class="toolbar-btn" id="btnPreview" title="Преглед">👁️ Преглед</button>
+    <button class="toolbar-btn pin-btn" id="btnPin" title="Закачи/Откачи">📌</button>
+    <button class="toolbar-btn" id="btnSave" title="Запиши">💾 Запиши</button>
+    <button class="toolbar-btn danger" id="btnDelete" title="Изтрий">🗑️ Изтрий</button>
+  </div>
+
+  <div class="editor-body hidden" id="editorBody">
+    <textarea class="editor-textarea" id="contentInput" placeholder="Пиши тук... Поддържа markdown и код блокове.&#10;&#10;Пример за код:&#10;```bash&#10;echo 'Hello World'&#10;```"></textarea>
+    <div class="editor-preview" id="contentPreview"></div>
+    <div class="editor-statusbar">
+      <span id="statusLeft">Редове: 0 | Символи: 0</span>
+      <span id="statusRight"></span>
+    </div>
+  </div>
+</main>
+
+<!-- Confirm Modal -->
+<div class="modal-overlay hidden" id="confirmModal">
+  <div class="modal">
+    <h3 id="confirmTitle">Изтриване?</h3>
+    <p id="confirmText">Сигурен ли си, че искаш да изтриеш тази бележка?</p>
+    <div class="modal-actions">
+      <button class="modal-btn" id="confirmCancel">Отказ</button>
+      <button class="modal-btn danger" id="confirmOk">Изтрий</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  // ─── State ───
+  let notes = [];
+  let activeNote = null;
+  let activeTag = '';
+  let searchQuery = '';
+  let dirty = false;
+  let previewMode = false;
+
+  // ─── DOM refs ───
+  const $ = id => document.getElementById(id);
+  const sidebar = $('sidebar');
+  const btnNew = $('btnNew');
+  const searchInput = $('searchInput');
+  const tagsBar = $('tagsBar');
+  const notesList = $('notesList');
+  const editorEmpty = $('editorEmpty');
+  const editorToolbar = $('editorToolbar');
+  const editorBody = $('editorBody');
+  const titleInput = $('titleInput');
+  const tagsInput = $('tagsInput');
+  const contentInput = $('contentInput');
+  const btnPin = $('btnPin');
+  const btnSave = $('btnSave');
+  const btnDelete = $('btnDelete');
+  const btnPreview = $('btnPreview');
+  const contentPreview = $('contentPreview');
+  const statusLeft = $('statusLeft');
+  const statusRight = $('statusRight');
+  const confirmModal = $('confirmModal');
+  const confirmTitle = $('confirmTitle');
+  const confirmText = $('confirmText');
+  const confirmCancel = $('confirmCancel');
+  const confirmOk = $('confirmOk');
+
+  // ─── API ───
+  const api = {
+    async list(q = '', tag = '') {
+      const params = new URLSearchParams();
+      if (q) params.set('search', q);
+      if (tag) params.set('tag', tag);
+      const res = await fetch('/api/notes?' + params);
+      return res.json();
+    },
+    async get(id) { return (await fetch('/api/notes/' + id)).json(); },
+    async create(data) {
+      return (await fetch('/api/notes', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify(data)
+      })).json();
+    },
+    async update(id, data) {
+      return (await fetch('/api/notes/' + id, {
+        method: 'PUT',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify(data)
+      })).json();
+    },
+    async delete(id) {
+      return (await fetch('/api/notes/' + id, {method: 'DELETE'})).json();
+    },
+    async tags() { return (await fetch('/api/tags')).json(); }
+  };
+
+  // ─── Helpers ───
+  function showToast(msg) {
+    const t = document.createElement('div');
+    t.className = 'toast';
+    t.textContent = msg;
+    document.body.appendChild(t);
+    setTimeout(() => t.remove(), 2500);
+  }
+
+  function formatDate(iso) {
+    if (!iso) return '';
+    const d = new Date(iso);
+    const now = new Date();
+    const diff = now - d;
+    if (diff < 60000) return 'току-що';
+    if (diff < 3600000) return Math.floor(diff / 60000) + ' мин';
+    if (diff < 86400000) return Math.floor(diff / 3600000) + ' ч';
+    if (diff < 604800000) return Math.floor(diff / 86400000) + ' д';
+    return d.toLocaleDateString('bg-BG', {day:'numeric', month:'short', year:'numeric'});
+  }
+
+  function escapeHtml(s) {
+    const d = document.createElement('div');
+    d.textContent = s;
+    return d.innerHTML;
+  }
+
+  // Parse content: detect ```lang ... ``` blocks and render them
+  function renderContent(raw) {
+    if (!raw) return '<div style="color:var(--text-muted);font-style:italic;padding:20px;">Празно съдържание — натисни ✏️ Редакция за да пишеш</div>';
+    const lines = raw.split('\n');
+    let html = '';
+    let inCode = false;
+    let codeLang = '';
+    let codeLines = [];
+
+    for (let i = 0; i < lines.length; i++) {
+      const line = lines[i];
+      if (!inCode && line.trim().startsWith('```')) {
+        inCode = true;
+        codeLang = line.trim().slice(3).trim() || 'code';
+        codeLines = [];
+      } else if (inCode && line.trim() === '```') {
+        inCode = false;
+        const code = codeLines.join('\n');
+        const codeId = 'cb-' + Math.random().toString(36).slice(2, 10);
+        html += `<div class="code-block">
+          <div class="code-block-header">
+            <span class="code-block-lang">${escapeHtml(codeLang)}</span>
+            <button class="code-block-copy" onclick="copyCode('${codeId}', this)">Копирай</button>
+          </div>
+          <pre id="${codeId}">${escapeHtml(code)}</pre>
+        </div>`;
+      } else if (inCode) {
+        codeLines.push(line);
+      } else {
+        // Regular text — simple markdown-ish
+        let l = escapeHtml(line);
+        // Bold
+        l = l.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+        // Italic
+        l = l.replace(/\*(.+?)\*/g, '<em>$1</em>');
+        // Inline code
+        l = l.replace(/`([^`]+)`/g, '<code style="background:var(--bg3);padding:1px 6px;border-radius:4px;font-size:.82em;font-family:var(--font-mono);color:var(--orange);">$1</code>');
+        // Links
+        l = l.replace(/\[([^\]]+)\]\(([^)]+)\)/g, '<a href="$2" target="_blank" rel="noopener" style="color:var(--accent);text-decoration:none;" onmouseover="this.style.textDecoration=\'underline\'" onmouseout="this.style.textDecoration=\'none\'">$1</a>');
+
+        if (l.trim() === '') {
+          html += '<div style="height:8px"></div>';
+        } else if (l.trim().startsWith('- ') || l.trim().startsWith('* ')) {
+          html += `<div style="padding:2px 0 2px 16px;color:var(--text-dim);">• ${l.trim().slice(2)}</div>`;
+        } else {
+          html += `<div style="padding:2px 0;">${l}</div>`;
+        }
+      }
+    }
+    // Unclosed code block
+    if (inCode) {
+      const code = codeLines.join('\n');
+      const codeId = 'cb-' + Math.random().toString(36).slice(2, 10);
+      html += `<div class="code-block">
+        <div class="code-block-header">
+          <span class="code-block-lang">${escapeHtml(codeLang)}</span>
+          <button class="code-block-copy" onclick="copyCode('${codeId}', this)">Копирай</button>
+        </div>
+        <pre id="${codeId}">${escapeHtml(code)}</pre>
+      </div>`;
+    }
+    return html;
+  }
+
+  // ─── Copy code ───
+  window.copyCode = function(id, btn) {
+    const el = document.getElementById(id);
+    if (!el) return;
+    const text = el.textContent;
+
+    function showSuccess() {
+      btn.textContent = '✓ Копирано';
+      btn.classList.add('copied');
+      setTimeout(() => {
+        btn.textContent = 'Копирай';
+        btn.classList.remove('copied');
+      }, 2000);
+    }
+
+    // Method 1: Clipboard API (works on localhost / https)
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(showSuccess).catch(() => {
+        fallbackCopy(text, btn, showSuccess);
+      });
+    } else {
+      fallbackCopy(text, btn, showSuccess);
+    }
+  };
+
+  function fallbackCopy(text, btn, onSuccess) {
+    // Method 2: execCommand fallback
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.cssText = 'position:fixed;top:0;left:0;width:1px;height:1px;padding:0;border:none;outline:none;background:transparent;';
+    document.body.appendChild(ta);
+    ta.focus();
+    ta.select();
+    try {
+      const ok = document.execCommand('copy');
+      if (ok && onSuccess) onSuccess();
+    } catch(e) {
+      // Method 3: prompt as last resort
+      prompt('Копирай ръчно (Ctrl+C):', text);
+    }
+    document.body.removeChild(ta);
+  }
+
+  // ─── Render notes list ───
+  function renderNotes() {
+    if (notes.length === 0) {
+      notesList.innerHTML = `<div class="empty-state">
+        <div class="icon">📭</div>
+        <p>Няма бележки<br>Натисни <strong>+ Нова</strong> за да започнеш</p>
+      </div>`;
+      return;
+    }
+
+    notesList.innerHTML = notes.map(n => {
+      const excerpt = n.content ? n.content.substring(0, 80).replace(/[#*`\[\]]/g, '').replace(/\n/g, ' ') : '';
+      const tags = n.tags ? n.tags.split(',').map(t => t.trim()).filter(Boolean) : [];
+      return `<div class="note-item ${activeNote && activeNote.id === n.id ? 'active' : ''}" data-id="${n.id}">
+        <div class="note-item-title">${escapeHtml(n.title)}</div>
+        ${excerpt ? `<div class="note-item-excerpt">${escapeHtml(excerpt)}${n.content.length > 80 ? '...' : ''}</div>` : ''}
+        <div class="note-item-meta">
+          <span class="note-item-date">${formatDate(n.updated_at)}</span>
+          ${tags.map(t => `<span class="note-item-tag">${escapeHtml(t)}</span>`).join('')}
+          ${n.pinned ? '<span class="note-item-pin">📌</span>' : ''}
+        </div>
+      </div>`;
+    }).join('');
+
+    // Click handlers
+    notesList.querySelectorAll('.note-item').forEach(el => {
+      el.addEventListener('click', () => {
+        if (dirty) {
+          showConfirm('Незапазени промени', 'Имаш незапазени промени. Искаш ли да продължиш без запис?', () => {
+            loadNote(parseInt(el.dataset.id));
+          });
+        } else {
+          loadNote(parseInt(el.dataset.id));
+        }
+      });
+    });
+  }
+
+  // ─── Render tags ───
+  async function renderTags() {
+    const tags = await api.tags();
+    if (tags.length === 0) {
+      tagsBar.innerHTML = '';
+      return;
+    }
+    tagsBar.innerHTML = tags.map(t =>
+      `<span class="tag-chip ${activeTag === t ? 'active' : ''}" data-tag="${escapeHtml(t)}">${escapeHtml(t)}</span>`
+    ).join('');
+    tagsBar.querySelectorAll('.tag-chip').forEach(el => {
+      el.addEventListener('click', () => {
+        activeTag = activeTag === el.dataset.tag ? '' : el.dataset.tag;
+        refresh();
+      });
+    });
+  }
+
+  // ─── Load note into editor ───
+  async function loadNote(id) {
+    const note = await api.get(id);
+    if (note.error) { showToast('Бележката не е намерена'); return; }
+    activeNote = note;
+    dirty = false;
+    editorEmpty.classList.add('hidden');
+    editorToolbar.classList.remove('hidden');
+    editorBody.classList.remove('hidden');
+    titleInput.value = note.title;
+    tagsInput.value = note.tags;
+    contentInput.value = note.content;
+    btnPin.classList.toggle('active', !!note.pinned);
+    // Reset to preview mode by default
+    enterPreview();
+    updateStatus();
+    renderNotes();
+  }
+
+  // ─── Create new note ───
+  async function createNote() {
+    if (dirty) {
+      showConfirm('Незапазени промени', 'Имаш незапазени промени. Искаш ли да продължиш без запис?', async () => {
+        await doCreate();
+      });
+    } else {
+      await doCreate();
+    }
+  }
+
+  async function doCreate() {
+    const note = await api.create({title: 'Нова бележка', content: ''});
+    activeTag = '';
+    searchInput.value = '';
+    searchQuery = '';
+    await refresh();
+    await loadNote(note.id);
+    // For new notes, switch to edit mode immediately
+    enterEdit();
+    titleInput.focus();
+    titleInput.select();
+  }
+
+  // ─── Save note ───
+  async function saveNote() {
+    if (!activeNote) return;
+    const data = {
+      title: titleInput.value,
+      content: contentInput.value,
+      tags: tagsInput.value,
+      pinned: btnPin.classList.contains('active') ? 1 : 0
+    };
+    const updated = await api.update(activeNote.id, data);
+    activeNote = updated;
+    dirty = false;
+    statusRight.textContent = 'Запазено ✓';
+    setTimeout(() => statusRight.textContent = '', 2000);
+    await refresh();
+    showToast('Бележката е запазена');
+  }
+
+  // ─── Delete note ───
+  function deleteNote() {
+    if (!activeNote) return;
+    showConfirm('Изтриване на бележка', `Сигурен ли си, че искаш да изтриеш "${activeNote.title}"?`, async () => {
+      await api.delete(activeNote.id);
+      activeNote = null;
+      dirty = false;
+      editorToolbar.classList.add('hidden');
+      editorBody.classList.add('hidden');
+      editorEmpty.classList.remove('hidden');
+      await refresh();
+      showToast('Бележката е изтрита');
+    });
+  }
+
+  // ─── Confirm dialog ───
+  let confirmCallback = null;
+  function showConfirm(title, text, cb) {
+    confirmTitle.textContent = title;
+    confirmText.textContent = text;
+    confirmCallback = cb;
+    confirmModal.classList.remove('hidden');
+  }
+  function hideConfirm() {
+    confirmModal.classList.add('hidden');
+    confirmCallback = null;
+  }
+  confirmCancel.addEventListener('click', hideConfirm);
+  confirmOk.addEventListener('click', () => { if (confirmCallback) confirmCallback(); hideConfirm(); });
+  confirmModal.addEventListener('click', e => { if (e.target === confirmModal) hideConfirm(); });
+
+  // ─── Status bar ───
+  function updateStatus() {
+    const lines = contentInput.value.split('\n').length;
+    const chars = contentInput.value.length;
+    const words = contentInput.value.trim() ? contentInput.value.trim().split(/\s+/).length : 0;
+    statusLeft.textContent = `Редове: ${lines} | Думи: ${words} | Символи: ${chars}`;
+  }
+
+  // ─── Preview ───
+  function enterPreview() {
+    previewMode = true;
+    contentInput.style.display = 'none';
+    contentPreview.innerHTML = renderContent(contentInput.value);
+    contentPreview.classList.add('visible');
+    btnPreview.classList.add('active');
+    btnPreview.textContent = '✏️ Редактиране';
+    statusLeft.textContent = 'Режим: преглед';
+  }
+
+  function enterEdit() {
+    previewMode = false;
+    contentInput.style.display = '';
+    contentPreview.classList.remove('visible');
+    btnPreview.classList.remove('active');
+    btnPreview.textContent = '👁️ Преглед';
+    updateStatus();
+    contentInput.focus();
+  }
+
+  function togglePreview() {
+    if (previewMode) enterEdit();
+    else enterPreview();
+  }
+
+  // ─── Refresh ───
+  async function refresh() {
+    notes = await api.list(searchQuery, activeTag);
+    renderNotes();
+    await renderTags();
+  }
+
+  // ─── Auto-save title on Enter ───
+  titleInput.addEventListener('keydown', e => {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      saveNote();
+    }
+  });
+
+  // ─── Event listeners ───
+  btnNew.addEventListener('click', createNote);
+
+  searchInput.addEventListener('input', () => {
+    searchQuery = searchInput.value.trim();
+    refresh();
+  });
+
+  titleInput.addEventListener('input', () => { dirty = true; statusRight.textContent = ''; });
+  tagsInput.addEventListener('input', () => { dirty = true; statusRight.textContent = ''; });
+  contentInput.addEventListener('input', () => { dirty = true; updateStatus(); statusRight.textContent = ''; });
+
+  btnPin.addEventListener('click', () => {
+    btnPin.classList.toggle('active');
+    dirty = true;
+    statusRight.textContent = '';
+  });
+
+  btnSave.addEventListener('click', saveNote);
+  btnDelete.addEventListener('click', deleteNote);
+  btnPreview.addEventListener('click', togglePreview);
+
+  // Keyboard shortcuts
+  document.addEventListener('keydown', e => {
+    // Ctrl+S to save
+    if ((e.ctrlKey || e.metaKey) && e.key === 's') {
+      e.preventDefault();
+      if (activeNote) saveNote();
+    }
+    // Ctrl+N to create new
+    if ((e.ctrlKey || e.metaKey) && e.key === 'n') {
+      e.preventDefault();
+      createNote();
+    }
+    // Escape to close confirm
+    if (e.key === 'Escape') {
+      hideConfirm();
+    }
+  });
+
+  // Tab key in textarea
+  contentInput.addEventListener('keydown', e => {
+    if (e.key === 'Tab') {
+      e.preventDefault();
+      const start = contentInput.selectionStart;
+      const end = contentInput.selectionEnd;
+      contentInput.value = contentInput.value.substring(0, start) + '  ' + contentInput.value.substring(end);
+      contentInput.selectionStart = contentInput.selectionEnd = start + 2;
+      dirty = true;
+    }
+  });
+
+  // Warn before leaving with unsaved changes
+  window.addEventListener('beforeunload', e => {
+    if (dirty) e.preventDefault();
+  });
+
+  // ─── Init ───
+  refresh();
+</script>
+</body>
+</html>

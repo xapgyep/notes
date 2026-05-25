@@ -1,0 +1,13 @@
+version: "3.8"
+
+services:
+  notes:
+    build: .
+    ports:
+      - "4797:4797"
+    volumes:
+      - notes-data:/app/data
+    restart: unless-stopped
+
+volumes:
+  notes-data:
